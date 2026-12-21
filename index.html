@@ -421,4 +421,4 @@ document.querySelector('header .city').textContent=u.city;document.querySelector
 document.querySelectorAll('nav button').forEach((b,i)=>{b.lastChild.textContent=u.nav[i]});
 document.querySelector('h1').innerHTML=u.name;const p=document.querySelector('h1+p');if(p)p.innerHTML=u.tagline;
 document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===l))}
-document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setLang(b.dataset.l)}));setLang(LANG);</script></html>
+document.querySelectorAll('.langs button').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setLang(b.dataset.l)}));setLang(LANG);</script><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "256d763fc2cf4e348901165efb16067a"}'></script><!-- End Cloudflare Web Analytics --></html>
