@@ -324,7 +324,7 @@ dialog.sheet::backdrop{background:#052631a6;backdrop-filter:blur(2px)}
 <li><span>GitHub</span><a href='https://github.com/YFrtn'>YFrtn<svg class=ar><use href=#ar /></svg></a></li>
 </ul>
 </template><script>
-const cv=document.querySelector('main>canvas:not(.seq)'),ctx=cv.getContext('2d'),d=document.querySelector('dialog');function grain(){let w=cv.width=innerWidth,h=cv.height=innerHeight,i=ctx.createImageData(w,h),a=new Uint32Array(i.data.buffer);for(let n=0;n<a.length;n++){const v=Math.random()*2-1,al=Math.round(Math.abs(v)*26);a[n]=(al<<24)+(v>0?0xffffff:0)}ctx.putImageData(i,0,0)}grain();addEventListener('resize',grain);const sb=d.querySelector('.sb');document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{const go=()=>{sb.replaceChildren(document.getElementById((LANG==='ru'?'':LANG+'-')+'t'+i).content.cloneNode(true));d.showModal();d.scrollTop=0};if(i===5&&window.bow){window.bow();setTimeout(go,1300)}else go()});d.onclick=e=>{if(e.target===d)d.close()}
+const cv=document.querySelector('main>canvas:not(.seq)'),ctx=cv.getContext('2d'),d=document.querySelector('dialog');function grain(){let w=cv.width=innerWidth,h=cv.height=innerHeight,i=ctx.createImageData(w,h),a=new Uint32Array(i.data.buffer);for(let n=0;n<a.length;n++){const v=Math.random()*2-1,al=Math.round(Math.abs(v)*26);a[n]=(al<<24)+(v>0?0xffffff:0)}ctx.putImageData(i,0,0)}grain();addEventListener('resize',grain);const sb=d.querySelector('.sb');document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{const go=()=>{sb.replaceChildren(document.getElementById((LANG==='ru'?'':LANG+'-')+'t'+i).content.cloneNode(true));d.showModal();d.scrollTop=0};if(window.bow){window.bow();setTimeout(go,1300)}else go()});d.onclick=e=>{if(e.target===d)d.close()}
 
 const links=[...document.querySelectorAll('nav button')],menu=document.querySelector('nav'),batyr=document.querySelector('.batyr');
 let current=0,idle=null,tour=null,moved=false,startY=0;
@@ -361,7 +361,7 @@ window.bow=function(){if(!BW||bowing)return;bowing=1;if(!raf){last=0;raf=request
  if(++k>=bimgs.length){clearInterval(t);bowing=0;shown=-1;last=0;if(!raf)raf=requestAnimationFrame(frame)}},1000/BW.fps)},420)}
 // Усиление поворота: на широком экране меню далеко от батыра, и пункты отличаются всего на 2-4 градуса,
 // поэтому меч почти не двигался. Растягиваем угол вокруг середины меню в ARM_GAIN раз (в пределах кадров руки).
-function gain(a,r){if(bowing)return a;const k=window.ARM_GAIN??2.2,A=S.angles,sx=r.left+r.width*S.sx,sy=r.top+r.height*S.sy;
+function gain(a,r){if(bowing)return a;const k=window.ARM_GAIN??1,A=S.angles,sx=r.left+r.width*S.sx,sy=r.top+r.height*S.sy;
  const ang=el=>{const q=el.getBoundingClientRect();return Math.atan2(sy-(q.top+q.height/2),sx-(q.right+14))*180/Math.PI};
  const a0=ang(links[0]),a1=ang(links[links.length-1]),mid=(a0+a1)/2,hi=A[0]-1,lo=A[A.length-1]+1;
  const kk=Math.min(k,(hi-lo)/Math.max(1,a0-a1));let t=mid+(a-mid)*kk;const T0=mid+(a0-mid)*kk,T1=mid+(a1-mid)*kk;
@@ -397,7 +397,7 @@ addEventListener('load',()=>{align();idle=setTimeout(startTour,2500)});
 const root=document.documentElement,bat=document.querySelector('.batyr'),sun=document.querySelector('.sun'),cv=document.querySelector('canvas');
 const K=[
  ['Зерно',0,0.8,0.01,0.28,v=>cv.style.opacity=v],
- ['Дыхание, сила',0,0.03,0.002,0.016,v=>window.BREATH_AMP=v],['Дыхание, период с',2.5,7,0.1,4.2,v=>window.BREATH_S=v],['Скорость руки',4,24,0.5,15,v=>window.ARM_OMEGA=v],['Размах руки',1,3.5,0.1,2.2,v=>window.ARM_GAIN=v],
+ ['Дыхание, сила',0,0.03,0.002,0.016,v=>window.BREATH_AMP=v],['Дыхание, период с',2.5,7,0.1,4.2,v=>window.BREATH_S=v],['Скорость руки',4,24,0.5,15,v=>window.ARM_OMEGA=v],['Размах руки',1,3.5,0.1,1,v=>window.ARM_GAIN=v],
  ['Обход меню, с (0 = выкл)',0,6,0.2,0,v=>{window.TOUR_ON=v>0;window.TOUR_MS=v*1000;window.restartTour&&restartTour()}],
  ['Размер батыра',0.6,1.4,0.02,1,v=>bat.style.scale=v],
  ['Размер солнца',0.4,1.6,0.02,1,v=>sun.style.scale=v],
