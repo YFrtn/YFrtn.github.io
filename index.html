@@ -342,9 +342,16 @@ const baseImg=new Image(),imgs=S.frames.map(u=>{const im=new Image();im.src=u;re
 // Заранее декодируем все кадры руки в ImageBitmap: иначе первый показ каждого кадра подвисает на декодировании
 const bmp=[];imgs.forEach((im,k)=>im.decode().then(()=>createImageBitmap(im)).then(b=>{bmp[k]=b}).catch(()=>{}));
 let shown=-1;const [bx0,by0,bx1,by1]=S.box;
-function draw(k){if(bowing===2)return;if(!baseImg.complete)return;let im=bmp[k];if(!im){for(let d=1;d<S.frames.length&&!im;d++)im=bmp[k-d]||bmp[k+d];if(!im){im=imgs[k];if(!im.complete)return}}if(k===shown&&im===bmp[k])return;shown=im===bmp[k]?k:-1;g.clearRect(0,0,S.w,S.h);g.drawImage(baseImg,0,0);g.clearRect(bx0,by0,bx1-bx0,by1-by0);g.drawImage(im,bx0,by0);dirty=true}
-function idxFor(a){const A=S.angles;if(a>=A[0])return 0;if(a<=A[A.length-1])return A.length-1;let best=0,bd=1e9;for(let k=0;k<A.length;k++){const d=Math.abs(A[k]-a);if(d<bd){bd=d;best=k}}return best}
-baseImg.onload=()=>{shown=-1;draw(idxFor(S.angles[Math.floor(S.angles.length/2)]))};imgs.forEach(im=>im.onload=()=>{if(shown<0)draw(Math.floor(S.angles.length/2))});
+// Плавность: угол обычно попадает между двумя кадрами руки. Рисуем оба с прозрачностью по дробной части,
+// иначе рука прыгает ступеньками по 1 градусу и на медленном повороте кажется, что она подвисает.
+function pick(k){let im=bmp[k];if(im)return im;for(let d=1;d<S.frames.length;d++){im=bmp[k-d]||bmp[k+d];if(im)return im}im=imgs[k];return im&&im.complete?im:null}
+function draw(f){if(bowing===2)return;if(!baseImg.complete)return;const n=S.frames.length;f=Math.max(0,Math.min(n-1,f));
+ const k0=Math.floor(f),k1=Math.min(n-1,k0+1),t=Math.round((f-k0)*16)/16,key=k0*100+t*16;
+ const i0=pick(k0),i1=pick(k1);if(!i0)return;const exact=i0===bmp[k0]&&(t===0||i1===bmp[k1]);if(key===shown&&exact)return;shown=exact?key:-1;
+ g.clearRect(0,0,S.w,S.h);g.drawImage(baseImg,0,0);g.clearRect(bx0,by0,bx1-bx0,by1-by0);g.drawImage(i0,bx0,by0);
+ if(t>0&&i1&&i1!==i0){g.globalAlpha=t;g.drawImage(i1,bx0,by0);g.globalAlpha=1}dirty=true}
+function idxFor(a){const A=S.angles,n=A.length;if(a>=A[0])return 0;if(a<=A[n-1])return n-1;for(let k=0;k<n-1;k++){if(a<=A[k]&&a>=A[k+1]){const s=A[k]-A[k+1];return k+(s>0?(A[k]-a)/s:0)}}return n-1}
+baseImg.onload=()=>{shown=-1;draw(idxFor(S.angles[Math.floor(S.angles.length/2)]))};imgs.forEach(im=>im.onload=()=>{if(shown<0)draw(idxFor(S.angles[Math.floor(S.angles.length/2)]))});
 let AX=null,AY=null,VX=0,VY=0,TX=0,TY=0,last=0,raf=0;
 let bowing=0;const BW=S.bow,bimgs=[];if(BW)addEventListener('load',()=>setTimeout(()=>BW.frames.forEach(u=>{const im=new Image();im.src=u;bimgs.push(im)}),1500));
 function target(){if(bowing){const r=batyr.getBoundingClientRect(),a=S.angles[Math.floor(S.angles.length/2)]*Math.PI/180,R=r.width*.5;TX=r.left+r.width*S.sx-R*Math.cos(a);TY=r.top+r.height*S.sy-R*Math.sin(a);return}const t=links[current].getBoundingClientRect();TX=t.right+14;TY=t.top+t.height/2}
